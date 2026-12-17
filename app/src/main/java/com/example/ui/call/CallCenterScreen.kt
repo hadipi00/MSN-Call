@@ -357,9 +357,36 @@ fun CallCenterScreen(
               Column(
                 modifier = Modifier
                   .fillMaxWidth()
-                  .padding(horizontal = 18.dp, vertical = 14.dp),
+                  .padding(horizontal = 18.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
               ) {
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  verticalAlignment = Alignment.CenterVertically
+                ) {
+                  Icon(
+                    Icons.Outlined.Dialpad,
+                    contentDescription = null,
+                    tint = MsnAccentSoft,
+                    modifier = Modifier.size(15.dp)
+                  )
+                  Spacer(modifier = Modifier.width(7.dp))
+                  Text(
+                    text = if (isFa) "شماره موردنظر برای تماس" else "NUMBER TO CALL",
+                    color = MsnTextSecondary,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.1.sp
+                  )
+                  Spacer(modifier = Modifier.weight(1f))
+                  Text(
+                    text = if (isFa) "شماره‌گیر" else "DIALER",
+                    color = MsnAccentSoft,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold
+                  )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
                 Row(
                   modifier = Modifier.fillMaxWidth(),
                   horizontalArrangement = Arrangement.SpaceBetween,
