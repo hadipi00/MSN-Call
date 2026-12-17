@@ -16,6 +16,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -449,36 +451,35 @@ fun CallCenterScreen(
               }
             }
 
-            // Call Action Dock
+            // Wide primary call action with a fixed, comfortable touch target
             Row(
               modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 4.dp),
-              horizontalArrangement = Arrangement.SpaceEvenly,
+                .padding(horizontal = 2.dp, vertical = 4.dp),
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
               verticalAlignment = Alignment.CenterVertically
             ) {
-              // Clear button
               IconButton(
                 onClick = { viewModel.clearDialer() },
                 modifier = Modifier
-                  .size(52.dp)
+                  .size(50.dp)
                   .clip(CircleShape)
                   .background(MsnCardElevated)
                   .border(1.dp, MsnBorderSubtle, CircleShape)
                   .testTag("dialer_clear")
               ) {
-                Icon(Icons.Default.Clear, contentDescription = "Clear", tint = MsnTextSecondary)
+                Icon(Icons.Default.Clear, contentDescription = if (isFa) "پاک کردن شماره" else "Clear number", tint = MsnTextSecondary)
               }
 
-              // Primary Glowing Call Button
               Box(
                 modifier = Modifier
-                  .size(72.dp)
-                  .shadow(20.dp, CircleShape, ambientColor = MsnGreen, spotColor = MsnGreen)
-                  .clip(CircleShape)
+                  .weight(1f)
+                  .height(64.dp)
+                  .shadow(18.dp, RoundedCornerShape(22.dp), ambientColor = MsnGreen, spotColor = MsnGreen)
+                  .clip(RoundedCornerShape(22.dp))
                   .background(
-                    Brush.linearGradient(
-                      colors = listOf(MsnGreen, Color(0xFF00B248))
+                    Brush.horizontalGradient(
+                      colors = listOf(Color(0xFF31E879), Color(0xFF00B85C), Color(0xFF009B50))
                     )
                   )
                   .clickable {
@@ -495,25 +496,47 @@ fun CallCenterScreen(
                   .testTag("dialer_call_button"),
                 contentAlignment = Alignment.Center
               ) {
-                Icon(
-                  Icons.Default.Call,
-                  contentDescription = LanguageManager.getString("call"),
-                  tint = Color(0xFF031A0B),
-                  modifier = Modifier.size(32.dp)
-                )
+                Row(
+                  horizontalArrangement = Arrangement.Center,
+                  verticalAlignment = Alignment.CenterVertically
+                ) {
+                  Icon(
+                    Icons.Default.Call,
+                    contentDescription = LanguageManager.getString("call"),
+                    tint = Color(0xFF03210E),
+                    modifier = Modifier.size(25.dp)
+                  )
+                  Spacer(modifier = Modifier.width(10.dp))
+                  Column(horizontalAlignment = Alignment.Start) {
+                    Text(
+                      text = if (isFa) "تماس" else "Call",
+                      color = Color(0xFF03210E),
+                      fontSize = 17.sp,
+                      fontWeight = FontWeight.ExtraBold
+                    )
+                    Text(
+                      text = selectedSim?.let { "SIM ${it.slotIndex} • ${it.carrierName}" }
+                        ?: if (isFa) "تماس با سیم‌کارت پیش‌فرض" else "Default SIM",
+                      color = Color(0xFF063D20).copy(alpha = 0.88f),
+                      fontSize = 10.sp,
+                      fontWeight = FontWeight.SemiBold,
+                      maxLines = 1,
+                      overflow = TextOverflow.Ellipsis
+                    )
+                  }
+                }
               }
 
-              // Switch SIM quick button (opens interactive Bottom Sheet)
               IconButton(
                 onClick = { viewModel.openSimSwitchSheet() },
                 modifier = Modifier
-                  .size(52.dp)
+                  .size(50.dp)
                   .clip(CircleShape)
                   .background(MsnCardElevated)
-                  .border(1.dp, MsnBorderSubtle, CircleShape)
+                  .border(1.dp, MsnAccent.copy(alpha = 0.42f), CircleShape)
                   .testTag("dialer_sim_button")
               ) {
-                Icon(Icons.Default.SimCard, contentDescription = "Select SIM", tint = MsnAccent)
+                Icon(Icons.Default.SimCard, contentDescription = if (isFa) "انتخاب سیم‌کارت" else "Select SIM", tint = MsnAccent)
               }
             }
           }
@@ -1188,11 +1211,18 @@ fun ActiveCallOverlay(
       modifier = Modifier
         .fillMaxSize()
         .statusBarsPadding()
-        .padding(horizontal = 24.dp, vertical = 20.dp),
+        .padding(horizontal = 20.dp, vertical = 12.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.SpaceBetween
+      verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-      Column(horizontalAlignment = Alignment.CenterHorizontally) {
+      Column(
+        modifier = Modifier
+          .weight(1f)
+          .fillMaxWidth()
+          .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Top
+      ) {
         Surface(
           color = MsnAccent.copy(alpha = 0.16f),
           shape = RoundedCornerShape(20.dp),
@@ -1387,18 +1417,36 @@ fun ActiveCallOverlay(
         }
       }
 
-      // End Call Button
-      Box(
+      // Persistent full-width hang-up action, outside the scrollable call details
+      Row(
         modifier = Modifier
-          .size(76.dp)
-          .shadow(16.dp, CircleShape, ambientColor = MsnRed, spotColor = MsnRed)
-          .clip(CircleShape)
-          .background(Brush.linearGradient(colors = listOf(MsnRed, Color(0xFFB71C1C))))
+          .fillMaxWidth()
+          .height(66.dp)
+          .shadow(18.dp, RoundedCornerShape(22.dp), ambientColor = MsnRed, spotColor = MsnRed)
+          .clip(RoundedCornerShape(22.dp))
+          .background(
+            Brush.horizontalGradient(
+              colors = listOf(Color(0xFFFF5266), MsnRed, Color(0xFFB71C1C))
+            )
+          )
           .clickable { viewModel.endCall() }
           .testTag("end_call_button"),
-        contentAlignment = Alignment.Center
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
       ) {
-        Icon(Icons.Default.CallEnd, contentDescription = LanguageManager.getString("end_call"), tint = Color.White, modifier = Modifier.size(34.dp))
+        Icon(
+          Icons.Default.CallEnd,
+          contentDescription = LanguageManager.getString("end_call"),
+          tint = Color.White,
+          modifier = Modifier.size(26.dp)
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+          text = if (isFa) "پایان تماس" else "End call",
+          color = Color.White,
+          fontSize = 17.sp,
+          fontWeight = FontWeight.ExtraBold
+        )
       }
     }
 
