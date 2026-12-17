@@ -1,0 +1,6 @@
+{
+  "name": "MSN Call",
+  "description": "Multi-device telecommunications platform with Call Center, Device Center, and Communication Center",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
